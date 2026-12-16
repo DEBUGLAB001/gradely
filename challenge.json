@@ -1,0 +1,21 @@
+{
+  "challenge_id": "gradely-reportcard",
+  "bug_topics": [
+    "Output encoding and comment presentation",
+    "N+1 database query performance",
+    "SQLite NULL uniqueness in optional section enrollment",
+    "Banker's rounding vs half-up rounding in letter grades"
+  ],
+  "runtime_config": {
+    "runtime_type": "python-django",
+    "install_command": "pip install -r requirements.txt",
+    "start_command": "python manage.py runserver 0.0.0.0:8000",
+    "test_command": "pytest",
+    "ports": [
+      {
+        "container_port": 8000,
+        "type": "preview"
+      }
+    ]
+  }
+}

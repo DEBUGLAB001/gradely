@@ -1,0 +1,95 @@
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('../fonts/SpaceGrotesk/SpaceGrotesk-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('../fonts/SpaceGrotesk/SpaceGrotesk-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/DMSans/DMSans-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/DMSans/DMSans-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/DMSans/DMSans-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/DMSans/DMSans-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --background: #FAF9F6;
+    --surface: #FFFFFF;
+
+    --primary: #222222;
+    --primary-hover: #343434;
+    --text-primary: #171717;
+    --text-secondary: #525252;
+    --text-muted: #737373;
+
+    --border: #202020;
+    --border-light: #E2E0DA;
+
+    --lavender: #EFE2FF;
+    --lavender-accent: #DFC7FF;
+
+    --pistachio: #E8FFD6;
+    --pistachio-accent: #CCF5AC;
+
+    --peach: #FFE3D9;
+    --peach-accent: #FFC9B8;
+
+    --powder-blue: #DCEBFF;
+    --powder-blue-accent: #BDD8FF;
+
+    --highlight: #D8B6FF;
+    --progress-fill: #C6A2FF;
+    --progress-track: #ECEAE4;
+
+    --grade-a: #DDFAB5;
+    --grade-b: #C8F2E9;
+    --grade-c: #D5DCFF;
+    --grade-d: #FFEAA7;
+    --grade-f: #FFD3D3;
+    --grade-neutral: #EAE8E3;
+
+    --section-unassigned: #E6E3F0;
+    --section-a: #DDFAB5;
+    --section-b: #FFE3D9;
+    --section-c: #CCE4FF;
+
+    --shadow-color: #222222;
+    --sidebar-width: 256px;
+
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+}

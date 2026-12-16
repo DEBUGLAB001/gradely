@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Enroll Students — ReportCard{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div class="page-header-left">
+        <h1 class="page-heading">
+            <span class="heading-highlight">
+                Enroll Students
+                <svg class="heading-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path>
+                </svg>
+            </span>
+        </h1>
+        <p class="page-subtitle">Computer Science &bull; Grade 10 &bull; Term 1</p>
+    </div>
+
+    <div class="page-header-right">
+        <div class="header-utilities">
+            <button type="button" class="icon-circle-btn" id="top-search-btn" aria-label="Search roster">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            <button type="button" class="icon-circle-btn" id="top-bell-btn" aria-label="Roster summary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+            </button>
+            <div class="info-popover" id="bell-popover" hidden>
+                <p class="info-popover-title">Enrollment Overview</p>
+                <p class="info-popover-text">{{ total_enrollments }} total enrollments across {{ sections_count }} active sections ({{ unassigned_count }} unassigned).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="stats-grid-3" aria-label="Enrollment summary">
+    {% include 'includes/stat_card.html' with color_class='card-lavender' icon='users' label='Total Enrollments' value=total_enrollments %}
+    {% include 'includes/stat_card.html' with color_class='card-pistachio' icon='clipboard' label='Sections' value=sections_count %}
+    {% include 'includes/stat_card.html' with color_class='card-peach' icon='alert' label='Unassigned' value=unassigned_count %}
+</section>
+
+<div class="enroll-grid">
+    <section class="panel-card" aria-labelledby="add-classroom-heading">
+        <h2 class="panel-title" id="add-classroom-heading">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <span>Add to Classroom</span>
+        </h2>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <ul class="form-error-list">
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="form-field">
+                <label for="{{ form.student.id_for_label }}" class="field-label">Student</label>
+                {{ form.student }}
+                {% if form.student.errors %}
+                <ul class="form-error-list" style="margin-top: 6px;">
+                    {% for error in form.student.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.section.id_for_label }}" class="field-label">
+                    Section <span class="field-optional">(optional)</span>
+                </label>
+                {{ form.section }}
+                <p class="field-helper">Leave blank if no section is assigned.</p>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Enroll Student</span>
+            </button>
+        </form>
+    </section>
+
+    <section class="panel-card" aria-labelledby="class-roster-heading" data-paginated-table data-page-size="6">
+        <h2 class="panel-title" id="class-roster-heading">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                <line x1="9" y1="12" x2="15" y2="12"></line>
+                <line x1="9" y1="16" x2="13" y2="16"></line>
+            </svg>
+            <span>Class Roster</span>
+        </h2>
+
+        <div class="roster-search-wrap">
+            <div class="search-input-wrap">
+                <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="search"
+                    class="control-input control-input-flat"
+                    placeholder="Search students or ID..."
+                    aria-label="Search class roster"
+                    data-search-input
+                >
+            </div>
+        </div>
+
+        <div class="inner-table-wrap">
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th class="th-center">Section</th>
+                            <th class="th-center">Enrolled</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in roster_rows %}
+                        <tr data-row data-search="{{ row.student.full_name }} {{ row.student.student_id }} {{ row.section }}">
+                            <td>
+                                <div class="student-cell">
+                                    <span class="avatar-circle {{ row.avatar_class }}">{{ row.student.initials }}</span>
+                                    <div class="student-meta">
+                                        <a href="{% url 'gradebook:student_detail' row.student.id %}" class="student-name-link">{{ row.student.full_name }}</a>
+                                        <span class="student-id-text">{{ row.student.student_id }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="td-center">
+                                <span class="section-badge {{ row.section_class }}">{{ row.section }}</span>
+                            </td>
+                            <td class="td-center">{{ row.enrolled_at|date:"M j, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-state">
+                                    <p class="empty-state-title">No students enrolled yet.</p>
+                                    <p class="empty-state-text">Use the form on the left to enroll a student.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <tr data-empty-row style="display: none;">
+                            <td colspan="3">
+                                <div class="empty-state">
+                                    <p class="empty-state-title">No matching students found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="table-footer" style="padding: 14px 0 0; border-top: none;">
+            <span class="table-range-text" data-range-text></span>
+            <div class="pagination-controls" data-pagination></div>
+            {% include 'includes/query_counter.html' %}
+        </div>
+    </section>
+</div>
+{% endblock %}

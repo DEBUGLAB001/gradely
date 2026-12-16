@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Gradebook — ReportCard{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div class="page-header-left">
+        <h1 class="page-heading">
+            <span class="heading-highlight">
+                Gradebook
+                <svg class="heading-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path>
+                </svg>
+            </span>
+        </h1>
+        <p class="page-subtitle">Computer Science &bull; Grade 10 &bull; Term 1</p>
+    </div>
+
+    <div class="page-header-right">
+        <div class="header-utilities">
+            <button type="button" class="icon-circle-btn" id="top-search-btn" aria-label="Focus student search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            <button type="button" class="icon-circle-btn" id="top-bell-btn" aria-label="Classroom info">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+            </button>
+            <div class="info-popover" id="bell-popover" hidden>
+                <p class="info-popover-title">Computer Science &bull; Term 1</p>
+                <p class="info-popover-text">{{ total_students }} enrolled students across {{ total_assignments }} graded assignments. Academic Year 2026–27.</p>
+            </div>
+        </div>
+        <a href="{% url 'gradebook:enroll' %}" class="btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Enroll Student</span>
+        </a>
+    </div>
+</div>
+
+<section class="stats-grid-4" aria-label="Class summary statistics">
+    {% include 'includes/stat_card.html' with color_class='card-lavender' icon='sparkles' label='Total Students' value=total_students %}
+    {% include 'includes/stat_card.html' with color_class='card-pistachio' icon='clipboard' label='Assignments' value=total_assignments %}
+    {% include 'includes/stat_card.html' with color_class='card-peach' icon='target' label='Class Average' value=class_average %}
+    {% include 'includes/stat_card.html' with color_class='card-blue' icon='star' label='Highest Average' value=highest_average %}
+    {% include 'includes/stat_card.html' with color_class='card-lavender' icon='users' label='A Grades' value=a_grades %}
+    {% include 'includes/stat_card.html' with color_class='card-peach' icon='clipboard' label='B Grades' value=b_grades %}
+    {% include 'includes/stat_card.html' with color_class='card-blue' icon='award' label='C Grades' value=c_grades %}
+    {% include 'includes/stat_card.html' with color_class='card-pistachio' icon='alert' label='At Risk' value=at_risk %}
+</section>
+
+<div class="filter-bar">
+    <div class="search-input-wrap">
+        <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+            type="search"
+            class="control-input"
+            placeholder="Search students or ID..."
+            aria-label="Search students or ID"
+            data-search-input
+        >
+    </div>
+
+    <select class="control-select" aria-label="Filter by grade" data-grade-filter>
+        <option value="">All grades</option>
+        <option value="A">A Grades</option>
+        <option value="B">B Grades</option>
+        <option value="C">C Grades</option>
+        <option value="D">D Grades</option>
+        <option value="F">F Grades</option>
+    </select>
+
+    <button type="button" class="clear-filters-btn" data-clear-filters hidden>Clear</button>
+</div>
+
+<div class="table-card" data-paginated-table data-page-size="6" data-noun="students">
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    {% for assignment in assignments %}
+                    <th class="th-center">{{ assignment.header_label }}</th>
+                    {% endfor %}
+                    <th class="th-center">Average</th>
+                    <th class="th-center">Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in student_rows %}
+                <tr data-row data-search="{{ row.student.full_name }} {{ row.student.student_id }}" data-grade="{{ row.grade_group }}">
+                    <td>
+                        <div class="student-cell">
+                            <span class="avatar-circle {{ row.avatar_class }}">{{ row.student.initials }}</span>
+                            <div class="student-meta">
+                                <a href="{% url 'gradebook:student_detail' row.student.id %}" class="student-name-link">{{ row.student.full_name }}</a>
+                                <span class="student-id-text">{{ row.student.student_id }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    {% for cell in row.cells %}
+                    <td class="td-center td-num {% if cell.is_low %}td-low{% endif %}">{{ cell.marks }}</td>
+                    {% endfor %}
+                    <td class="td-center td-avg">{{ row.average }}</td>
+                    <td class="td-center">
+                        <span class="grade-badge {{ row.badge_class }}">{{ row.letter_grade }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ assignments|length|add:3 }}">
+                        <div class="empty-state">
+                            <p class="empty-state-title">No students enrolled yet.</p>
+                            <p class="empty-state-text">Enroll your first student to start tracking performance.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr data-empty-row style="display: none;">
+                    <td colspan="{{ assignments|length|add:3 }}">
+                        <div class="empty-state">
+                            <p class="empty-state-title">No matching students found.</p>
+                            <p class="empty-state-text">Try adjusting your search or grade filter.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <span class="table-range-text" data-range-text></span>
+        <div class="pagination-controls" data-pagination></div>
+        {% include 'includes/query_counter.html' %}
+    </div>
+</div>
+
+<details class="grading-scale-details">
+    <summary class="grading-scale-summary">
+        <span>Grading Scale Reference</span>
+        <span>View scale</span>
+    </summary>
+    <div class="grading-scale-grid">
+        {% for letter, threshold, range_label in grading_scale %}
+        <div class="scale-item">
+            <span class="scale-letter">{{ letter }}</span>
+            <span class="scale-range">{{ range_label }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</details>
+{% endblock %}

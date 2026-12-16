@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.full_name }} — ReportCard{% endblock %}
+
+{% block content %}
+<div class="page-header-row" style="margin-bottom: 6px;">
+    <div class="page-header-left">
+        <a href="{% url 'gradebook:index' %}" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to Gradebook</span>
+        </a>
+        <h1 class="page-heading">
+            <span class="heading-highlight">
+                {{ student.full_name }}
+                <svg class="heading-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path>
+                </svg>
+            </span>
+        </h1>
+    </div>
+
+    <div class="page-header-right">
+        <div class="header-utilities">
+            <button type="button" class="icon-circle-btn" id="top-search-btn" aria-label="Search students">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            <button type="button" class="icon-circle-btn" id="top-bell-btn" aria-label="Student summary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+            </button>
+            <div class="info-popover" id="bell-popover" hidden>
+                <p class="info-popover-title">{{ student.full_name }}</p>
+                <p class="info-popover-text">{{ student.student_id }} &bull; {{ section_label }} &bull; {{ completed_count }}/{{ total_assignments }} assignments completed.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="student-identity-bar">
+    <span class="avatar-circle avatar-lg {{ avatar_class }}">{{ student.initials }}</span>
+    <span class="identity-divider" aria-hidden="true"></span>
+    <span class="identity-meta">{{ student.student_id }} &bull; {{ section_label }}</span>
+</div>
+
+<section class="stats-grid-3" aria-label="Student summary">
+    {% include 'includes/stat_card.html' with color_class='card-lavender' icon='chart' label='Average' value=average_display %}
+    {% include 'includes/stat_card.html' with color_class='card-peach' icon='cap' label='Grade' value=letter_grade %}
+    {% include 'includes/stat_card.html' with color_class='card-blue' icon='clipboard' label='Completed' value=completed_display %}
+</section>
+
+<div class="profile-grid">
+    <section class="panel-card" aria-labelledby="assignment-breakdown-heading">
+        <h2 class="panel-title" id="assignment-breakdown-heading">Assignment Breakdown</h2>
+        <div class="inner-table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Assignment</th>
+                        <th class="th-center">Score</th>
+                        <th style="width: 38%;">Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in assignment_rows %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ item.title }}</td>
+                        <td class="td-center td-num">{{ item.marks }} / {{ item.maximum_marks }}</td>
+                        <td>
+                            <div class="progress-track" aria-label="{{ item.percentage }}%">
+                                <div class="progress-fill" style="width: {{ item.percentage }}%;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background-color: var(--background);">
+                        <td style="font-weight: 700; border-top: 1px solid var(--border-light);">Overall Average</td>
+                        <td class="td-center td-avg" style="border-top: 1px solid var(--border-light);">{{ average_display }}</td>
+                        <td style="border-top: 1px solid var(--border-light);">
+                            <span class="grade-badge {{ badge_class }}">{{ letter_grade }}</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="teacher-comments-heading">
+        <h2 class="panel-title" id="teacher-comments-heading">Teacher Comments ({{ comment_count }})</h2>
+
+        <div class="comments-list">
+            {% for comment in comments %}
+            <article class="comment-item">
+                <div class="comment-header">
+                    <div class="comment-author-wrap">
+                        <span class="comment-avatar" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span class="comment-author-name">{{ comment.author_name }}</span>
+                    </div>
+                    <time class="comment-date">{{ comment.created_at|date:"M j, Y" }}</time>
+                </div>
+                <p class="comment-body">{{ comment.rendered_text }}</p>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <p class="empty-state-title">No comments yet.</p>
+                <p class="empty-state-text">Add feedback to help track this student's progress.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="comment-form" novalidate>
+            {% csrf_token %}
+            <label for="{{ form.text.id_for_label }}" class="comment-form-label">Add a comment</label>
+            {% if form.text.errors %}
+            <ul class="form-error-list">
+                {% for error in form.text.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <div class="textarea-wrap">
+                <textarea
+                    name="{{ form.text.html_name }}"
+                    id="{{ form.text.id_for_label }}"
+                    rows="3"
+                    maxlength="500"
+                    class="comment-textarea"
+                    placeholder="Write feedback for {{ student.first_name }}..."
+                >{{ form.text.value|default_if_none:"" }}</textarea>
+                <span class="char-counter" id="comment-char-counter">0/500</span>
+            </div>
+            <button type="submit" class="btn-primary btn-full">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <span>Post Comment</span>
+            </button>
+        </form>
+    </section>
+</div>
+
+<div class="page-bottom-counter">
+    {% include 'includes/query_counter.html' %}
+</div>
+{% endblock %}
