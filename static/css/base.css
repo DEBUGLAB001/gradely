@@ -57,7 +57,34 @@ textarea:focus-visible {
     justify-content: space-between;
     padding: 24px 18px 20px;
     z-index: 40;
-    transition: transform 180ms ease;
+    transition: width 180ms ease, padding 180ms ease, transform 180ms ease;
+}
+
+.sidebar-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sidebar-collapse-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-light);
+    background-color: var(--surface);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 140ms ease, color 140ms ease, transform 180ms ease;
+}
+
+.sidebar-collapse-btn:hover {
+    border-color: var(--border);
+    color: var(--text-primary);
 }
 
 .sidebar-top {
@@ -196,6 +223,50 @@ textarea:focus-visible {
     flex: 1;
     min-width: 0;
     padding: 26px 36px 36px;
+    transition: margin-left 180ms ease;
+}
+
+@media (min-width: 901px) {
+    body.sidebar-collapsed .sidebar {
+        width: 78px;
+        padding: 24px 12px 20px;
+    }
+
+    body.sidebar-collapsed .main-content {
+        margin-left: 78px;
+    }
+
+    body.sidebar-collapsed .sidebar-header-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    body.sidebar-collapsed .brand-link {
+        padding: 4px 0;
+        justify-content: center;
+    }
+
+    body.sidebar-collapsed .brand-name,
+    body.sidebar-collapsed .nav-item span,
+    body.sidebar-collapsed .account-info,
+    body.sidebar-collapsed .logout-icon-btn,
+    body.sidebar-collapsed .account-chevron {
+        display: none;
+    }
+
+    body.sidebar-collapsed .sidebar-collapse-btn svg {
+        transform: rotate(180deg);
+    }
+
+    body.sidebar-collapsed .nav-item {
+        justify-content: center;
+        padding: 12px;
+    }
+
+    body.sidebar-collapsed .account-card {
+        justify-content: center;
+        padding: 8px;
+    }
 }
 
 .content-container {

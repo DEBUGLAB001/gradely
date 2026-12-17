@@ -1,4 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const collapseBtn = document.getElementById('sidebar-collapse-btn');
+    if (collapseBtn) {
+        if (localStorage.getItem('gradely_sidebar_collapsed') === '1') {
+            document.body.classList.add('sidebar-collapsed');
+            collapseBtn.setAttribute('aria-expanded', 'false');
+        }
+        collapseBtn.addEventListener('click', () => {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            collapseBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            localStorage.setItem('gradely_sidebar_collapsed', isCollapsed ? '1' : '0');
+        });
+    }
+
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
     const menuBtn = document.getElementById('mobile-menu-btn');
