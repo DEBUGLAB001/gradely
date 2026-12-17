@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase
@@ -12,6 +13,10 @@ class BugVerificationTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command('seed_data')
+        cls.teacher = get_user_model().objects.get(username='sarah@gradely.local')
+
+    def setUp(self):
+        self.client.force_login(self.teacher)
 
     def test_bug_01_comment_plain_text_rendering(self):
         owen = Student.objects.get(student_id='STU-003')

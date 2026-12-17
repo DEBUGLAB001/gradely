@@ -1,5 +1,6 @@
 from datetime import datetime, timezone as dt_timezone
 
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -83,6 +84,19 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        User = get_user_model()
+        teacher, created = User.objects.get_or_create(
+            username='sarah@gradely.local',
+            defaults={
+                'email': 'sarah@gradely.local',
+                'first_name': 'Sarah',
+                'last_name': 'Mitchell',
+            },
+        )
+        if created or not teacher.check_password('Gradely@2026'):
+            teacher.set_password('Gradely@2026')
+            teacher.save()
+
         assignments = []
         for title, short_title, max_marks, order in ASSIGNMENTS_DATA:
             assignment, _ = Assignment.objects.update_or_create(
