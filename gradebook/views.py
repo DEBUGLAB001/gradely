@@ -1,9 +1,11 @@
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.safestring import mark_safe
 
-from .forms import EnrollmentForm, TeacherCommentForm
+from .forms import EnrollmentForm, LoginForm, TeacherCommentForm
 from .grading import GRADING_SCALE, calculate_letter_grade, grade_badge_class
 from .models import Assignment, Enrollment, Score, Student, TeacherComment
 
@@ -37,6 +39,36 @@ def _section_badge_class(section):
     return mapping.get(section, 'section-unassigned')
 
 
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('gradebook:index')
+
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            user = authenticate(
+                request,
+                username=form.cleaned_data['username'].strip(),
+                password=form.cleaned_data['password'],
+            )
+            if user is not None:
+                login(request, user)
+                next_url = request.GET.get('next') or request.POST.get('next') or 'gradebook:index'
+                return redirect(next_url)
+            form.add_error(None, 'Invalid email or password. Please try again.')
+    else:
+        form = LoginForm()
+
+    return render(request, 'gradebook/login.html', {'form': form})
+
+
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+    return redirect('gradebook:login')
+
+
+@login_required
 def index(request):
     assignments = list(Assignment.objects.order_by('display_order', 'id'))
     enrolled_students = list(
@@ -120,6 +152,7 @@ def index(request):
     return render(request, 'gradebook/index.html', context)
 
 
+@login_required
 def student_detail(request, student_id):
     student = get_object_or_404(Student, pk=student_id)
 
@@ -199,6 +232,7 @@ def student_detail(request, student_id):
     return render(request, 'gradebook/student_detail.html', context)
 
 
+@login_required
 def enroll(request):
     if request.method == 'POST':
         form = EnrollmentForm(request.POST)

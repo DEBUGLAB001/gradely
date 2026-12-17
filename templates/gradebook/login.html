@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — Gradely</title>
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+</head>
+
+<body class="login-ref-body">
+    <main class="login-ref-shell">
+        <div class="login-ref-illustration" aria-hidden="true">
+            <svg class="shape-starburst" width="48" height="48" viewBox="0 0 64 64" fill="#FF7A59">
+                <path
+                    d="M32 2l6.2 13.8L52 9.5l-4.5 14.3L62 30l-13.8 6.2L54.5 50l-14.3-4.5L34 60l-6.2-13.8L14 52.5l4.5-14.3L4 32l13.8-6.2L11.5 12l14.3 4.5L32 2z">
+                </path>
+            </svg>
+
+            <svg class="shape-dot" width="36" height="36" viewBox="0 0 44 44" fill="#009E9A">
+                <circle cx="22" cy="22" r="20"></circle>
+            </svg>
+
+            <svg class="shape-squiggle" width="48" height="24" viewBox="0 0 64 32" fill="none" stroke="#E0E7FF"
+                stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 24c6-14 14-14 20 0s14 14 20 0 10-8 12-4"></path>
+            </svg>
+
+            <div class="login-ref-emblem">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"></path>
+                    <path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"></path>
+                </svg>
+            </div>
+
+            <svg class="shape-sparkle" width="24" height="24" viewBox="0 0 24 24" fill="#1E5EFF">
+                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"></path>
+            </svg>
+        </div>
+
+        <h1 class="login-ref-title">Welcome back, Professor</h1>
+        <p class="login-ref-subtitle">Sign in to manage your grading queue and course rosters</p>
+
+        <form method="post" class="login-ref-form" novalidate>
+            {% csrf_token %}
+            {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <ul class="form-error-list" style="border-radius: 16px;">
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="login-ref-field">
+                <label for="{{ form.username.id_for_label }}" class="login-ref-label">Email address</label>
+                <div class="login-ref-input-wrap">
+                    <svg class="login-ref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                        <path d="M22 7l-10 6L2 7"></path>
+                    </svg>
+                    <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                        value="{{ form.username.value|default_if_none:'' }}" class="login-ref-input"
+                        placeholder="sarah@gradely.local" autocomplete="username" required>
+                </div>
+                {% if form.username.errors %}
+                <ul class="form-error-list" style="margin-top: 6px; border-radius: 14px;">
+                    {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <div class="login-ref-field">
+                <label for="{{ form.password.id_for_label }}" class="login-ref-label">Password</label>
+                <div class="login-ref-input-wrap">
+                    <svg class="login-ref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                        class="login-ref-input login-ref-password" placeholder="••••••••"
+                        autocomplete="current-password" required>
+                    <button type="button" class="login-ref-eye" id="toggle-password-btn" aria-label="Show password">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+                {% if form.password.errors %}
+                <ul class="form-error-list" style="margin-top: 6px; border-radius: 14px;">
+                    {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="login-ref-submit">
+                <span>Sign in</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </form>
+    </main>
+
+    <script>
+        document.getElementById('toggle-password-btn')?.addEventListener('click', () => {
+            const p = document.getElementById('id_password');
+            if (!p) return;
+            p.type = p.type === 'password' ? 'text' : 'password';
+        });
+    </script>
+</body>
+
+</html>

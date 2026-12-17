@@ -136,4 +136,4 @@ class Command(BaseCommand):
                 },
             )
 
-        self.stdout.write(self.style.SUCCESS('Seeded ReportCard database successfully.'))
+        self.stdout.write(self.style.SUCCESS('Seeded Gradely database successfully.'))

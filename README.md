@@ -1,6 +1,6 @@
-# ReportCard — Classroom Gradebook Management
+# Gradely — Classroom Gradebook Management
 
-ReportCard is a single-classroom gradebook management application built with Python, Django, SQLite3, Django Templates, HTML5, CSS3, and Vanilla JavaScript. Classroom teachers use it to review enrolled students and assignment scores, track student averages and letter grades, read and post teacher comments, manage classroom section enrollments, and monitor database query counts per page.
+Gradely is a single-classroom gradebook management application built with Python, Django, SQLite3, Django Templates, HTML5, CSS3, and Vanilla JavaScript. Classroom teachers use it to review enrolled students and assignment scores, track student averages and letter grades, read and post teacher comments, manage classroom section enrollments, and monitor database query counts per page.
 
 Our QA team found four bugs in this application. None of them crash the server—instead, each bug quietly miscalculates boundary letter grades, executes far too many database queries, allows duplicate unassigned enrollments, or renders markup in a teacher comment.
 
@@ -13,7 +13,7 @@ Your job is to explore the app, see how each feature works, figure out why these
 **Problem:** On **Owen Carter's** student profile, one of the existing teacher comments renders with bold and italicized formatting (**Note:** and *Friday's*) instead of displaying the literal text. All teacher comments should be presented consistently as plain text without interpreting HTML tags.
 
 **How to identify it:**
-1. Open the Live Preview to the **Gradebook** dashboard (`/`).
+1. Open the Live Preview and sign in using the teacher credentials (`sarah@gradely.local` / `Gradely@2026`) to reach the **Gradebook** dashboard (`/`).
 2. Click **Owen Carter** (`STU-003`) to open his student profile (`/students/3/`).
 3. Look at the **Teacher Comments** panel on the right:
    - The `Dec 8, 2026` comment displays **`Note:`** in bold and *`Friday's`* in italics instead of literal plain text.
@@ -122,7 +122,7 @@ Your job is to explore the app, see how each feature works, figure out why these
 
 ## 2. Get Familiar With the Application
 
-ReportCard runs as a single Django process backed by SQLite (`db.sqlite3`).
+Gradely runs as a single Django process backed by SQLite (`db.sqlite3`).
 
 ### What You Can Do in the App
 - **Gradebook Dashboard (`/`):** View 8 live class summary cards (**Total Students**, **Assignments**, **Class Average**, **Highest Average**, **A Grades**, **B Grades**, **C Grades**, **At Risk**), search students by name or ID, filter by letter grade group, paginate through the spreadsheet table, and expand the **Grading Scale Reference**.
@@ -144,10 +144,12 @@ Once all four bugs are fixed, the application should behave as follows:
 
 ---
 
-### Key Sample Records & Commands
+### Teacher Login Credentials & Sample Records
 
-| Record / Command | Value | Details |
+| Field | Value | Usage |
 | :--- | :--- | :--- |
+| **Teacher Email** | `sarah@gradely.local` | Sign in on the Gradely `/login/` screen |
+| **Password** | `Gradely@2026` | Sign in on the Gradely `/login/` screen |
 | **Maya Patel** | `STU-002` | Average `86.5%` (expected `B+`, `Section A`) |
 | **Owen Carter** | `STU-003` | Average `82.5%` (expected `B`, `Section B`) |
 | **Ava Johnson** | `STU-001` | Initial `Unassigned` enrollment |

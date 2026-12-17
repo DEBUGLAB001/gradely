@@ -3,6 +3,32 @@ from django import forms
 from .models import Enrollment, Student
 
 
+class LoginForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+        widget=forms.TextInput(
+            attrs={
+                'class': 'form-input',
+                'placeholder': 'sarah@gradely.local',
+                'autocomplete': 'username',
+            }
+        ),
+        error_messages={'required': 'Please enter your email or username.'},
+    )
+    password = forms.CharField(
+        required=True,
+        widget=forms.PasswordInput(
+            attrs={
+                'class': 'form-input',
+                'placeholder': 'Enter your password',
+                'autocomplete': 'current-password',
+            }
+        ),
+        error_messages={'required': 'Please enter your password.'},
+    )
+
+
 class TeacherCommentForm(forms.Form):
     text = forms.CharField(
         max_length=500,

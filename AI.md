@@ -1,6 +1,6 @@
 ## Description
 
-ReportCard is a single-classroom academic gradebook management application built with Python, Django 5.1, SQLite3, Django Templates, Custom CSS, and Vanilla JavaScript. It allows a classroom teacher to review student scores and averages, inspect letter grades, read and post teacher comments, manage student section enrollments, and observe per-request database query counts.
+Gradely is a single-classroom academic gradebook management application built with Python, Django 5.1, SQLite3, Django Templates, Custom CSS, and Vanilla JavaScript. It allows a classroom teacher to review student scores and averages, inspect letter grades, read and post teacher comments, manage student section enrollments, and observe per-request database query counts.
 
 ## Repository Structure
 

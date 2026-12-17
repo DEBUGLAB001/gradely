@@ -1,5 +1,5 @@
 {
-  "challenge_id": "gradely-reportcard",
+  "challenge_id": "gradely",
   "bug_topics": [
     "Output encoding and comment presentation",
     "N+1 database query performance",
