@@ -1,4 +1,9 @@
+from http.cookies import Morsel
+
 from django.db import connection
+
+Morsel._reserved.setdefault('partitioned', 'Partitioned')
+Morsel._flags.add('partitioned')
 
 
 class IframeCookieMiddleware:
@@ -12,6 +17,7 @@ class IframeCookieMiddleware:
             for cookie in response.cookies.values():
                 cookie['samesite'] = 'None'
                 cookie['secure'] = True
+                cookie['partitioned'] = True
         return response
 
 
