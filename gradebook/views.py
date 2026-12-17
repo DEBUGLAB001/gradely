@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -46,9 +46,16 @@ def login_view(request):
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
+            identifier = form.cleaned_data['username'].strip()
+            User = get_user_model()
+            matched = (
+                User.objects.filter(username__iexact=identifier).first()
+                or User.objects.filter(email__iexact=identifier).first()
+            )
+            username = matched.username if matched else identifier
             user = authenticate(
                 request,
-                username=form.cleaned_data['username'].strip(),
+                username=username,
                 password=form.cleaned_data['password'],
             )
             if user is not None:
