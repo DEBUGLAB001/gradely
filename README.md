@@ -153,6 +153,3 @@ Once all four bugs are fixed, the application should behave as follows:
 | **Maya Patel** | `STU-002` | Average `86.5%` (expected `B+`, `Section A`) |
 | **Owen Carter** | `STU-003` | Average `82.5%` (expected `B`, `Section B`) |
 | **Ava Johnson** | `STU-001` | Initial `Unassigned` enrollment |
-| **Start Server** | `python manage.py runserver 0.0.0.0:8000` | Starts the Django application |
-| **Run Tests** | `pytest` | Runs the test suite and outputs JSON results |
-# gradely
