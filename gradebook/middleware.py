@@ -7,10 +7,7 @@ class IframeCookieMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        origin = request.META.get('HTTP_ORIGIN', '')
-        referer = request.META.get('HTTP_REFERER', '')
-        is_https = request.is_secure() or origin.startswith('https://') or referer.startswith('https://')
-        if is_https:
+        if request.is_secure():
             for cookie in response.cookies.values():
                 cookie['samesite'] = 'None'
                 cookie['secure'] = True
