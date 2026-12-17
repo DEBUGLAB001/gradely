@@ -1,8 +1,12 @@
+from urllib.parse import urlencode, urlparse, urlunparse, parse_qsl
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.signing import TimestampSigner
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 
 from .forms import EnrollmentForm, LoginForm, TeacherCommentForm
@@ -39,6 +43,15 @@ def _section_badge_class(section):
     return mapping.get(section, 'section-unassigned')
 
 
+def _append_auth_token(url, token):
+    if not token:
+        return url
+    parsed = urlparse(url)
+    params = dict(parse_qsl(parsed.query))
+    params['_auth'] = token
+    return urlunparse(parsed._replace(query=urlencode(params)))
+
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('gradebook:index')
@@ -60,8 +73,9 @@ def login_view(request):
             )
             if user is not None:
                 login(request, user)
-                next_url = request.GET.get('next') or request.POST.get('next') or 'gradebook:index'
-                return redirect(next_url)
+                token = TimestampSigner().sign(str(user.pk))
+                next_url = request.GET.get('next') or request.POST.get('next') or reverse('gradebook:index')
+                return redirect(_append_auth_token(next_url, token))
             form.add_error(None, 'Invalid email or password. Please try again.')
     else:
         form = LoginForm()
@@ -171,7 +185,9 @@ def student_detail(request, student_id):
                 text=form.cleaned_data['text'],
             )
             messages.success(request, 'Comment added successfully.')
-            return redirect('gradebook:student_detail', student_id=student.id)
+            target = reverse('gradebook:student_detail', args=[student.id])
+            token = request.GET.get('_auth') or request.POST.get('_auth')
+            return redirect(_append_auth_token(target, token))
     else:
         form = TeacherCommentForm()
 
@@ -250,7 +266,9 @@ def enroll(request):
                 with transaction.atomic():
                     Enrollment.objects.create(student=student, section=section)
                 messages.success(request, 'Enrolled.')
-                return redirect('gradebook:enroll')
+                target = reverse('gradebook:enroll')
+                token = request.GET.get('_auth') or request.POST.get('_auth')
+                return redirect(_append_auth_token(target, token))
             except IntegrityError:
                 form.add_error(
                     None,

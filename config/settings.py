@@ -25,6 +25,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'gradebook.middleware.SignedTokenAuthMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'gradebook.middleware.QueryCountMiddleware',
 ]

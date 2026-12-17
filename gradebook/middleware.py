@@ -1,9 +1,30 @@
 from http.cookies import Morsel
 
+from django.contrib.auth import get_user_model
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import connection
 
 Morsel._reserved.setdefault('partitioned', 'Partitioned')
 Morsel._flags.add('partitioned')
+
+
+class SignedTokenAuthMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not request.user.is_authenticated:
+            token = request.GET.get('_auth') or request.POST.get('_auth')
+            if token:
+                try:
+                    user_id = TimestampSigner().unsign(token, max_age=86400)
+                    user = get_user_model().objects.filter(pk=int(user_id)).first()
+                    if user is not None:
+                        request.user = user
+                        request._gradely_auth_token = token
+                except (BadSignature, SignatureExpired, ValueError):
+                    pass
+        return self.get_response(request)
 
 
 class IframeCookieMiddleware:

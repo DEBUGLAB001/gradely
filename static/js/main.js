@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const authToken = new URLSearchParams(window.location.search).get('_auth');
+    if (authToken) {
+        document.querySelectorAll('a[href^="/"]').forEach((link) => {
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('/logout') || href.startsWith('/login')) return;
+            const url = new URL(href, window.location.origin);
+            url.searchParams.set('_auth', authToken);
+            link.setAttribute('href', url.pathname + url.search + url.hash);
+        });
+        document.querySelectorAll('form[method="post"]').forEach((form) => {
+            const action = form.getAttribute('action') || '';
+            if (action.startsWith('/logout')) return;
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = '_auth';
+            input.value = authToken;
+            form.appendChild(input);
+        });
+    }
+
     const collapseBtn = document.getElementById('sidebar-collapse-btn');
     if (collapseBtn) {
         if (localStorage.getItem('gradely_sidebar_collapsed') === '1') {
