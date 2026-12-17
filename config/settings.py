@@ -37,7 +37,6 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'gradebook.middleware.QueryCountMiddleware',
 ]
 
@@ -98,5 +97,14 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.debuglab.online',
+    'http://localhost:3000',
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
